@@ -3,17 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14151a">
+<meta name="theme-color" content="#F2EFE9">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Huermony</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Jost:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
 <style>
 :root{
-  --bg:#14151a; --surface:#1e2027; --surface2:#262932; --text:#edeef2; --muted:#9aa0ad; --line:#33363f; --gold:#eab308;
+  --bg:#F2EFE9; --surface:#FAF8F4; --surface2:#E6E1D6; --text:#181818; --muted:#6D685E; --line:#D5D0C4; --gold:#EA580C;
 }
 [hidden]{display:none !important;}
 #ver{position:fixed; top:calc(env(safe-area-inset-top,0px) + 3px); right:8px; z-index:12; font-size:10px; font-weight:600; letter-spacing:.04em; color:var(--muted); opacity:.55; pointer-events:none;}
@@ -530,6 +533,62 @@ body.fi-open #wheelbox{margin-top:8px; transform:scale(.72); transform-origin:to
 #setlbl{font-size:13px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:0 0 12px;}
 .setrowlbl{font-size:14px; font-weight:600; color:var(--text); margin:0 0 10px;}
 #fontsizes{display:flex; gap:8px;}
+/* === STILE 1 BRAUN HARDWARE + 1C BAUHAUS BOLD (Jost + JetBrains Mono) === */
+html,body{font-family:"Jost","Futura",-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text);}
+h1,h2,.boardhdr,.notehdr .nh-name,.ntitle,#dailysheettitle,#shoptitle{font-family:"Jost","Futura",sans-serif; font-weight:700; letter-spacing:.03em; text-transform:uppercase;}
+.val,.xpnum,.lb-xp,.key span,.pad-mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
+#topbar{background:var(--bg); border-bottom:1px solid var(--line); box-shadow:none;}
+.tabs{background:var(--surface); border-top:1px solid var(--line);}
+#tab-corso .corsodisc{background:var(--text); color:var(--bg); border:4px solid var(--bg); box-shadow:0 4px 0 #000, 0 6px 14px rgba(0,0,0,.14);}
+#tab-corso .tablbl{color:var(--text); font-weight:800;}
+#dailyfab{background:var(--text); color:var(--bg); box-shadow:0 4px 0 #000, 0 8px 18px rgba(0,0,0,.18);}
+.tb-shop,#dailysheetclose,#shopclose{background:var(--text); color:var(--bg);}
+.tb-coins{background:var(--surface); border:1px solid var(--line); color:var(--text);}
+.tb-back{background:var(--surface); border:1px solid var(--line); color:var(--text); border-radius:999px;}
+button.btn{background:var(--surface); color:var(--text); border:1px solid #D3CEC2; border-radius:999px; font-weight:700; letter-spacing:.03em; box-shadow:0 2px 0 #CFC9BC;}
+button.btn:active{transform:translateY(1px); box-shadow:0 1px 0 #CFC9BC;}
+button.btn.primary{background:var(--text); color:var(--bg); border-color:var(--text); box-shadow:0 3px 0 #000;}
+button.btn.primary:active{transform:translateY(2px); box-shadow:0 1px 0 #000;}
+#tutbtn,#startcoursebtn,.lb-openbtn,.frzbuy{background:var(--text); color:var(--bg); border-radius:999px; box-shadow:0 3px 0 #000;}
+.gchip.on,.cpill.on,.swt[aria-pressed="true"],#streakcal .calcell.on,.lb-row.me,.medalcell.on .mic{background:var(--text); color:var(--bg); border-color:var(--text);}
+.lb-row.me .lb-rank,.lb-row.me .lb-xp{color:var(--bg);}
+#xptoast{background:var(--text); color:var(--bg); box-shadow:0 6px 18px rgba(0,0,0,.22);}
+#locktip{background:var(--text); color:var(--bg); box-shadow:0 6px 18px rgba(0,0,0,.22);}
+#locktip::after{border-top-color:var(--text);}
+/* Tasti ruota cromatica: pad tattili 3D + spenti grigi incassati */
+.key{box-shadow:0 4px 0 rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.35); transition:transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;}
+.key:active{transform:translateY(3px) scale(.97); box-shadow:0 1px 0 rgba(0,0,0,.22), inset 0 2px 4px rgba(0,0,0,.2);}
+.key.koff{background:#E4E0D6 !important; color:#A59F93 !important; box-shadow:inset 0 2px 4px rgba(0,0,0,.09) !important; cursor:default; pointer-events:none; border:none;}
+.key.klock{background:#E4E0D6 !important; color:#8A8478 !important; border:1.5px dashed #BDB7AA; box-shadow:none;}
+/* Overlay e box leggibili su tema pietra chiaro */
+#tutbox{background:rgba(250,248,244,.97); color:var(--text); border:1px solid var(--line); box-shadow:0 12px 30px rgba(0,0,0,.14);}
+#tutclose{background:var(--surface2); color:var(--text);}
+#freeintro{background:rgba(242,239,233,.98) !important; color:var(--text);}
+#celebrate,#loading{background:rgba(242,239,233,.96) !important; color:var(--text);}
+#dailysheet,#shopsheet{background:rgba(24,24,24,.42);}
+.gcard{background:var(--surface); border:1px solid var(--line); box-shadow:0 2px 0 #DFDAD0;}
+.gcard.do{border-left:3px solid var(--gold); background:var(--surface);}
+.gcard.tip{background:#FAF4EC; border:1px solid #EBD5BE;}
+.scalerow{background:var(--surface); border:1px solid var(--line);}
+.boardsec{background:transparent !important; border-bottom:1px solid var(--line); border-radius:0; padding:12px 0 24px; margin:0 0 8px;}
+.boardhdr{font-size:15px; letter-spacing:.1em; color:var(--muted);}
+.notehdr{margin:16px 0 6px;}
+.notehdr .nh-name{font-size:18px; font-weight:700; letter-spacing:.04em;}
+.notehdr .nh-iv{font-size:12px; font-family:"JetBrains Mono",monospace; color:var(--muted);}
+.pnode{box-shadow:0 4px 0 rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.32);}
+.pnode.locked{background:#E4E0D6 !important; color:#A59F93 !important; box-shadow:inset 0 2px 4px rgba(0,0,0,.09) !important;}
+.pnring-wrap{position:relative; width:100px; height:100px; display:flex; align-items:center; justify-content:center;}
+.pnring-svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+.pnring-wrap.next .pnode{box-shadow:0 0 0 3px var(--bg), 0 0 0 6px var(--gold), 0 6px 16px rgba(234,88,12,.25);}
+.pnslices{font-family:"JetBrains Mono",monospace; font-size:11px; font-weight:700; color:var(--muted); margin-top:4px; letter-spacing:.05em;}
+.nextcard{background:var(--surface); border:1px solid var(--line); box-shadow:0 3px 0 #D5D0C4; color:var(--text);}
+.nextcard .nlabel{color:var(--gold); font-weight:800; letter-spacing:.08em; text-transform:uppercase; font-size:11px;}
+.nextcard .nsub{color:var(--muted);}
+.tipcard,.frzcard,.shopcard,.mrow{background:var(--surface); border:1px solid var(--line); box-shadow:0 2px 0 #DFDAD0;}
+.shopcard.on{border-color:var(--text); color:var(--text);}
+.xplvl{color:var(--text);}
+.xpfill{background:var(--gold);}
+#boardlines line{stroke:#C9C3B6 !important; stroke-width:2 !important;}
 </style>
 </head>
 <body>
@@ -2355,60 +2414,73 @@ function renderPath(){
   if(!o.locked&&o.onClick) btn.addEventListener('click',o.onClick);
   else if(o.locked&&o.lockMsg) btn.addEventListener('click',e=>{e.stopPropagation(); showLockTip(btn,o.lockMsg);}); // nodo bloccato: nuvoletta con la condizione di sblocco
   let outer=btn;
-  if(o.ring!=null && !o.locked){ // anello giallo = completato (boss/teoria pieno; modi = frazione stelle)
+  if(o.slices!=null && !o.locked){
+   const wrapR=document.createElement('div'); wrapR.className='pnring-wrap';
+   const total=3, done=Math.max(0,Math.min(total,o.slices));
+   const r=45, circ=2*Math.PI*r, gap=14, seg=(circ/total)-gap;
+   let arcs='';
+   for(let si=0;si<total;si++){
+    const rot=-82+si*(360/total);
+    const col=si<done?'#181818':'#D5D0C4';
+    arcs+='<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="5" stroke-dasharray="'+seg.toFixed(1)+' '+circ.toFixed(1)+'" stroke-linecap="round" transform="rotate('+rot+' 50 50)"/>';
+   }
+   wrapR.innerHTML='<svg class="pnring-svg" viewBox="0 0 100 100">'+arcs+'</svg>';
+   wrapR.appendChild(btn); outer=wrapR;
+  } else if(o.ring!=null && !o.locked){
    const ring=document.createElement('div'); ring.className='pnring'; const deg=Math.round(Math.max(0,Math.min(1,o.ring))*360);
    const rs=sz+12; ring.style.width=rs+'px'; ring.style.height=rs+'px';
-   ring.style.background='conic-gradient(var(--gold) '+deg+'deg, rgba(255,255,255,.16) '+deg+'deg)'; ring.appendChild(btn); outer=ring;
+   ring.style.background='conic-gradient(var(--gold) '+deg+'deg, var(--line) '+deg+'deg)'; ring.appendChild(btn); outer=ring;
   }
   if(o.next){ outer.classList.add('next'); nextEl=btn; }
   inner.appendChild(outer);
   if(o.label){ const l=document.createElement('div'); l.className='pnlbl'; l.textContent=o.label; inner.appendChild(l); }
+  if(o.slices!=null && !o.locked){ const sl=document.createElement('div'); sl.className='pnslices'; sl.textContent=o.slices+'/3'+(o.sliceHint?' · '+o.sliceHint:''); inner.appendChild(sl); }
   if(o.sub){ const s=document.createElement('div'); s.className='pnsub'; s.textContent=o.sub; inner.appendChild(s); } // seconda riga (es. intervallo "tonica")
   if(o.stars!=null){ const s=document.createElement('div'); s.className='pnstars'; s.innerHTML=o.stars; inner.appendChild(s); }
   wrap.appendChild(inner); curSec.appendChild(wrap); return btn;
  }
- const MODE_EX=['eye','music','ear']; // simbolo univoco per esercizio: vedi / melodia / orecchio
  COURSE_IDS.forEach(c=>{
   const cOpen=unlockAll()||courseUnlocked(c);
-  startSec(); // nuova sezione con sfondo diverso per ogni corso
+  startSec();
   const hd=document.createElement('div'); hd.className='boardhdr'+(cOpen?'':' locked'); hd.innerHTML=S9.courses[c].title+(cOpen?'':' <i class="ti ti-lock" style="font-size:14px"></i>'); curSec.appendChild(hd);
-  if(c===COURSE_IDS[0]){ const cdone=!!localStorage.getItem('hm_casa_done');
-   node({color:colOf(0), ic:'home', label:'0. '+S9.casaCardTitle, sub:S9.INM[0], ring:cdone?1:null, next:isNext({casa:true}), onClick:()=>showLoading(startCasa,{casa:true,c:COURSE_IDS[0]})});
-   const sp=document.createElement('div'); sp.className='boardgap'; curSec.appendChild(sp); } // casa staccata
   if(!cOpen){ const pm=S9.lockCourse(S9.courses[COURSE_IDS[COURSE_IDS.indexOf(c)-1]].title); node({locked:true, ic:'lock', label:pm, lockMsg:pm}); return; }
   for(let w=0; w<totLevels(c); w++){
    const ch=isChord(c,w)?chordAt(c,w):null;
-   if(ch){ const pv=isChord(c,w-1)?chordAt(c,w-1):null; if(!pv||pv.sec!==ch.sec){ startSec(); const sh=document.createElement('div'); sh.className='boardsub'; sh.textContent=S9.chordSecs[ch.sec]; curSec.appendChild(sh); } } // sezione accordi (Triadi/Settime/Seste) con sfondo proprio
-   const k=ch?ch.notes[0]:CWADD[c][w][CWADD[c][w].length-1]; // colore = radice dell'accordo / nota nuova
-   const pie=ch?chordNotes(c,w).map(n=>C[n].h):null; // torta coi colori delle note dell'accordo
+   if(ch){ const pv=isChord(c,w-1)?chordAt(c,w-1):null; if(!pv||pv.sec!==ch.sec){ startSec(); const sh=document.createElement('div'); sh.className='boardsub'; sh.textContent=S9.chordSecs[ch.sec]; curSec.appendChild(sh); } }
+   const k=ch?ch.notes[0]:CWADD[c][w][CWADD[c][w].length-1];
+   const pie=ch?chordNotes(c,w).map(n=>C[n].h):null;
    const nm=ch?(S9.chordWord+' '+S9.qual[ch.q]):((w+1)+'. '+plainNames(c,w));
-   const lvOpen=unlockAll()||worldUnlocked(c,w);
-   const lvReason=(w===0&&c===COURSE_IDS[0])?S9.ulCasa:S9.ulPrevBoss; // perche' il livello e' bloccato
+   const lvOpen=unlockAll()||(w===0&&c===COURSE_IDS[0])||worldUnlocked(c,w);
+   const lvReason=S9.ulPrevBoss;
    if(!lvOpen){ const nl=document.createElement('div'); nl.className='notelbl'; nl.innerHTML='<b>'+nm+'</b>'; curSec.appendChild(nl);
     node({locked:true, ic:'lock', label:S9.lockReq(w), lockMsg:lvReason}); continue; }
-   // Titolo della nota = intestazione tappabile per la teoria (OPZIONALE, non un livello): il primo livello e' subito il gioco
    const thDone=!!localStorage.getItem('it_th_'+c+'_'+w);
    const hdr=document.createElement('button'); hdr.className='notehdr'+(thDone?' done':'');
    const hicon=ch?'<span class="nh-pie" style="background:'+pieBg(pie)+'"></span>':'<i class="ti ti-'+C[k].ic+'" style="color:'+C[k].h+'"></i>';
-   const ivname=ch?S9.qualBuild[ch.q]:(S9.INM[k]+(S9.DEG[k]&&S9.DEG[k]!==S9.INM[k]?' · '+S9.DEG[k]:'')); // accordo: come si costruisce; nota: intervallo + ruolo
+   const ivname=ch?S9.qualBuild[ch.q]:(S9.INM[k]+(S9.DEG[k]&&S9.DEG[k]!==S9.INM[k]?' · '+S9.DEG[k]:''));
    hdr.innerHTML='<span class="nh-top">'+hicon+'<span class="nh-name">'+nm+'</span><i class="ti ti-book-2 nh-ch"></i></span><span class="nh-iv">'+ivname+'</span>';
    curSec.appendChild(hdr);
    const panel=document.createElement('div'); panel.className='theorypanel'; panel.hidden=true;
-   const proBtn=ch?'<button class="thgame" type="button"><i class="ti ti-player-play"></i> '+S9.thPlayChord+'</button>':''; // accordi: "Prova"; note: il Training e' un livello a se'
-   panel.innerHTML=buildTheoryBody(c,w)+'<div class="throw">'+proBtn+'<button class="thgot" type="button">'+S9.thGot+'</button></div>'; curSec.appendChild(panel);
+   const bossSkipBtn='<button class="thboss" type="button"><i class="ti ti-skull"></i> '+S9.boss+'</button>';
+   panel.innerHTML=buildTheoryBody(c,w)+'<div class="throw">'+bossSkipBtn+'<button class="thgot" type="button">'+S9.thGot+'</button></div>'; curSec.appendChild(panel);
    hdr.addEventListener('click',()=>{ panel.hidden=!panel.hidden; hdr.classList.toggle('open',!panel.hidden); drawBoardLines(board); if(!panel.hidden) panel.scrollIntoView({block:'nearest'}); });
-   const tg=panel.querySelector('.thgame'); if(tg) tg.addEventListener('click',()=>showLoading(()=>beginWarmup(c,w),{c:c,w:w}));
+   const tb=panel.querySelector('.thboss'); if(tb) tb.addEventListener('click',()=>showLoading(()=>beginElite(c,w),{c:c,w:w}));
    panel.querySelector('.thgot').addEventListener('click',()=>{ localStorage.setItem('it_th_'+c+'_'+w,'1'); renderPath(); });
-   // Training (solo note): primo livello, 2 note, mostrato e in dissolvenza come Facile ma piu' facile
-   if(!ch){ const tsn=starsOf(c,w,'t'); node({color:colOf(k), ic:C[k].ic, ex:'school', ring:tsn/3, locked:!(unlockAll()||worldUnlocked(c,w)), lockMsg:lvReason, next:isNext({c:c,w:w,training:true}), onClick:()=>startLevel(c,w,'t')}); }
-   // Accordo: 1o step = FORMA (stessa forma su fondamentali diverse della scala), poi i modi melodia
-   if(ch){ const fd=formaDone(c,w); node({color:colOf(k), pie:pie, ic:'', ex:'shape', ring:fd?1:null, locked:!(unlockAll()||worldUnlocked(c,w)), lockMsg:lvReason, onClick:()=>showLoading(()=>beginShapeEx(c,w),{c:c,w:w})}); }
-   // Modi: accordo = torta coi colori delle note; nota = simbolo singolo. Esercizio = icona univoca, anello = stelle
-   [0,1,2].forEach(m=>{ const mu=modeUnlocked(c,w,m), sn=starsOf(c,w,m);
-    node({color:colOf(k), pie:pie, ic:ch?'':C[k].ic, ex:MODE_EX[m], ring:sn/3, locked:!mu, lockMsg:(m===0?(ch?S9.ulForma:S9.ulTraining):S9.ulPrevMode(m)), next:mu&&isNext({c:c,w:w,m:m}), onClick:()=>startLevel(c,w,m)}); });
-   // Boss: SEMPRE giocabile (skip). Se i modi non sono fatti = grigio col lucchetto rosso, ma battendolo sblocca tutto cio' che c'e' prima. Fatto = anello giallo + stella
-   const eDone=!!localStorage.getItem('hm_elite_'+c+'_'+w); const bUnl=unlockAll()||bossUnlocked(c,w);
-   node({color:colOf(k), pie:pie, ic:'skull', label:S9.boss, ring:eDone?1:null, stars:eDone?'★':null, testout:(!eDone&&!bUnl), next:isNext({c:c,w:w,boss:true}), onClick:()=>showLoading(()=>beginElite(c,w),{c:c,w:w})});
+   // 1 cerchio = 1 livello a 3 fettine stile Duolingo:
+   // Note: 1) Facile (colori) -> 2) Normale (a orecchio) -> 3) Boss (melodia 6 a orecchio)
+   // Accordi: 1) Forma -> 2) Facile/Normale -> 3) Boss
+   const eDone=!!localStorage.getItem('hm_elite_'+c+'_'+w);
+   const s1=ch?formaDone(c,w):(starsOf(c,w,0)>=1);
+   const s2=ch?(starsOf(c,w,0)>=1||starsOf(c,w,1)>=1):(starsOf(c,w,1)>=1);
+   const slicesDone=eDone?3:((s1?1:0)+(s2?1:0));
+   const sliceHint=slicesDone===0?(ch?S9.formaMode:S9.modes[0]):(slicesDone===1?(ch?S9.modes[0]:S9.modes[1]):(slicesDone===2?S9.boss:'✓'));
+   const launchNextSlice=()=>{
+    if(slicesDone===0){ if(ch) showLoading(()=>beginShapeEx(c,w),{c:c,w:w}); else startLevel(c,w,0); }
+    else if(slicesDone===1){ if(ch) startLevel(c,w,0); else startLevel(c,w,1); }
+    else { showLoading(()=>beginElite(c,w),{c:c,w:w}); }
+   };
+   const isCurrentNext=(!eDone && nx && nx.c===c && nx.w===w);
+   node({size:80, color:colOf(k), pie:pie, ic:ch?'':C[k].ic, slices:slicesDone, sliceHint:sliceHint, next:isCurrentNext, onClick:launchNextSlice});
   }
  });
  box.querySelectorAll('.theorypanel .pbtn').forEach(b=>b.addEventListener('click',e=>{e.preventDefault(); e.stopPropagation(); playInterval(+b.dataset.iv);}));
@@ -2572,8 +2644,9 @@ function render(){
    }
    w.appendChild(b);
   } else {
-   const d=document.createElement('div'); d.className='dot';
-   d.style.cssText='left:'+(x-4)+'px;top:'+(y-4)+'px;width:8px;height:8px;';
+   const d=document.createElement('div'); d.className='key koff';
+   d.style.cssText='left:'+(x-KEY/2)+'px;top:'+(y-KEY/2)+'px;width:'+KEY+'px;height:'+KEY+'px;';
+   d.innerHTML='<span style="font-size:'+Math.round(KEY*0.2)+'px;opacity:.65">'+IV[k]+'</span>';
    w.appendChild(d);
   }
  }
@@ -3615,7 +3688,13 @@ function micLoop(){
  if(det.pc===k) det.count++; else {det.pc=k; det.count=1;}
  if(det.locked&&k!==det.lockedPc) det.locked=false;
  if(!det.locked&&det.count>=3){
-  if(activeSet().includes(k)){hit(k,true);}
+  if(activeSet().includes(k)){
+   if(game.kind==='boss') bossHit(k,true);
+   else if(game.kind==='bossgrow') bossGrowPress(k,true);
+   else if(game.kind==='shapeex') shapeExPress(k,true);
+   else if(game.kind==='chord') chordPress(k,true);
+   else hit(k,true);
+  }
   det.locked=true; det.lockedPc=k;
  }
 }
