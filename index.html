@@ -589,6 +589,30 @@ button.btn.primary:active{transform:translateY(2px); box-shadow:0 1px 0 #000;}
 .xplvl{color:var(--text);}
 .xpfill{background:var(--gold);}
 #boardlines line{stroke:#C9C3B6 !important; stroke-width:2 !important;}
+/* === FIX UI LORI CONTROLLO (v2.40) === */
+#wheelbox{flex-direction:column !important; align-items:center !important;}
+#tutbox{position:relative !important; left:auto !important; top:auto !important; transform:none !important; width:100% !important; max-width:380px !important; margin:0 auto 14px !important; padding:14px 44px 14px 16px !important; box-sizing:border-box; border-radius:14px; text-align:left;}
+#tutclose{top:10px !important; right:10px !important;}
+#welcome b{color:hsl(0,78%,48%) !important;}
+.pnring-wrap.next .pnode{box-shadow:0 4px 0 rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.35) !important;}
+#boardlines{z-index:0 !important;}
+.pnwrap{justify-content:center !important; padding-left:0 !important; padding-right:0 !important;}
+.pnwrap.left,.pnwrap.right{transform:none !important; margin-left:0 !important; margin-right:0 !important;}
+.pnwrap,.notehdr,.notelbl,.boardhdr,.boardsub{position:relative; z-index:2;}
+.notehdr,.notelbl,.pnlbl,.pnslices{background:var(--bg); padding:2px 10px; border-radius:8px;}
+header{background:transparent !important; border-radius:0 !important; border-bottom:1px solid var(--line); padding:6px 0 12px !important; justify-content:flex-start !important;}
+#tab-corso{justify-content:center !important;}
+#tab-corso .corsodisc{width:24px !important; height:24px !important; margin-top:0 !important; border:none !important; box-shadow:none !important; background:transparent !important; color:var(--text) !important; overflow:visible !important;}
+#tab-corso .corsodisc svg{width:22px !important; height:22px !important;}
+#dailyfab{right:max(16px, calc(50% - 224px)) !important; bottom:calc(82px + env(safe-area-inset-bottom)) !important; width:48px !important; height:48px !important; font-size:22px !important;}
+.stats .stat{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px;}
+.stats .lbl{margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.stats .val{margin:0; font-size:18px;}
+@media (hover:none),(pointer:coarse),(max-width:768px){ .kb{display:none !important;} }
+@media (min-width:640px){
+ #lbsheet,#dailysheet,#shopsheet{align-items:center !important;}
+ #lbsheetbox,#dailysheetbox,#shopbox{border-radius:20px !important; max-width:460px !important;}
+}
 </style>
 </head>
 <body>
@@ -717,7 +741,7 @@ button.btn.primary:active{transform:translateY(2px); box-shadow:0 1px 0 #000;}
     </div>
     <div id="bossbar" hidden style="display:flex; justify-content:center; align-items:center; gap:18px; font-size:16px; margin:0 0 12px;"></div>
 
-    <div id="wheelbox"><div id="wheel"></div><div id="tutbox" hidden></div></div>
+    <div id="wheelbox"><div id="tutbox" hidden></div><div id="wheel"></div></div>
     <p id="status" style="min-height:24px;"></p>
     <p id="micline" hidden style="font-size:14px; color:var(--muted); margin:-4px 0 8px; min-height:18px;"></p>
     <div class="stats" id="stats">
@@ -1310,10 +1334,14 @@ let timbre=localStorage.getItem('hm_timbre'); if(!TIMBRES.includes(timbre))timbr
 const $=id=>document.getElementById(id);
 
 function prog(c){try{return JSON.parse(localStorage.getItem('it_prog_'+c)||'{}')}catch(e){return{}}}
-function saveProg(c,key,entry){const p=prog(c); const old=p[key]||{stars:0,bestRound:0};
- p[key]={stars:Math.max(old.stars,entry.stars), bestRound:Math.max(old.bestRound,entry.bestRound)};
+function saveProg(c,key,entry){const p=prog(c); const old=p[key]||{stars:0,bestRound:0,wins:0};
+ const oldW=(old.wins!=null)?old.wins:(old.stars>=1?1:0);
+ const nextW=(entry.wins!=null)?Math.max(oldW,entry.wins):(entry.win?Math.min(3,oldW+1):oldW);
+ p[key]={stars:Math.max(old.stars,entry.stars||0), bestRound:Math.max(old.bestRound,entry.bestRound||0), wins:Math.min(3,nextW)};
  localStorage.setItem('it_prog_'+c,JSON.stringify(p));}
 function starsOf(c,w,m){const e=prog(c)['w'+w+'m'+m]; const s=e?e.stars:0; return Math.min(s,3);} // ogni modo max 3
+function winsOf(c,w,m){const e=prog(c)['w'+w+'m'+m]; if(!e) return 0; return Math.min(3,(e.wins!=null)?e.wins:(e.stars>=1?1:0));}
+function sliceTarget(wins){ return wins<=0?4:(wins===1?5:6); } // memoria di lavoro umana: 4 -> 5 -> 6 note sulle 3 fettine
 function bestOf(c,w,m){const e=prog(c)['w'+w+'m'+m]; return e?e.bestRound:0;}
 function unlockAll(){return localStorage.getItem('it_unlockall')==='1';}
 function updateUnlockLabel(){const t=$('unlocktxt'); if(t)t.textContent=unlockAll()?S9.unlockOn:S9.unlock;}
@@ -1348,7 +1376,7 @@ function courseUnlocked(c){
 }
 function maxUnlockedWorld(c){let m=0; for(let i=0;i<CWADD[c].length;i++){if(worldUnlocked(c,i))m=i;} return m;}
 function trainPool(c,w){return [...new Set([0,...CWADD[c][w]])].sort((a,b)=>a-b);} // Training: solo tonica + nota nuova
-function activeSet(){if(game.kind==='tut')return (typeof tut==='object'&&tut&&tut.notes)?tut.notes:[0,7]; if(game.kind==='casa')return[0,2,4,7,9]; if(game.pool)return game.pool; if(game.kind==='boss'||game.kind==='bossgrow'||game.kind==='chord'||game.kind==='shapeex')return game.notes; if(game.kind==='free')return game.notes||SCALES[scale]; return game.training?trainPool(game.c,game.w):levelPool(game.c,game.w);}
+function activeSet(){if(game.kind==='tut')return (typeof tut==='object'&&tut&&tut.notes)?tut.notes:[0,7]; if(game.kind==='casa')return[0,2,4,7,9]; if(game.pool)return game.pool; if(game.kind==='boss'||game.kind==='bossgrow'||game.kind==='chord'||game.kind==='shapeex'||game.kind==='reflex'||game.kind==='missing')return game.notes; if(game.kind==='free')return game.notes||SCALES[scale]; return game.training?trainPool(game.c,game.w):levelPool(game.c,game.w);}
 function courseScale(c){return c==='pent'?'pmaj':(c==='maj'?'maj':c);}
 // le note NUOVE di un livello si sbloccano nel free play solo battendo l'ELITE di quel livello
 function unlockedNotes(c){ if(!unlockAll()&&!courseUnlocked(c)) return []; const s=new Set(CBASE[c]||[]); S9.courses[c].levels.forEach((_,w)=>{ if(unlockAll()||localStorage.getItem('hm_elite_'+c+'_'+w)) CWADD[c][w].forEach(k=>s.add(k)); }); return [...s].sort((a,b)=>a-b);}
@@ -1444,7 +1472,7 @@ async function doEnroll(){ const nick=(($('lb-nickinput').value)||'').trim();
 function paintDots12(el,size){ if(!el)return; el.innerHTML=''; const r=size/2-2.5, cx=size/2, ds=Math.max(3,size*0.16);
  for(let k=0;k<12;k++){const an=(-90+k*30)*Math.PI/180,x=cx+r*Math.cos(an),y=cx+r*Math.sin(an); const d=document.createElement('div'); d.style.cssText='position:absolute;left:'+(x-ds/2)+'px;top:'+(y-ds/2)+'px;width:'+ds+'px;height:'+ds+'px;border-radius:50%;background:'+C[k].h; el.appendChild(d);} }
 function applyStatic(){
- const cd=$('tab-corso').querySelector('.corsodisc'); if(cd){cd.innerHTML='<span class="cddots"></span>'; const dd=cd.querySelector('.cddots'); dd.style.cssText='position:relative;display:block;width:42px;height:42px;'; paintDots12(dd,42);} // 12 pallini in cerchio, centrati nel disco (flex)
+ const cd=$('tab-corso').querySelector('.corsodisc'); if(cd){cd.innerHTML='<span class="cddots"></span>'; const dd=cd.querySelector('.cddots'); dd.style.cssText='position:relative;display:block;width:24px;height:24px;'; paintDots12(dd,24);} // 12 pallini in cerchio, 24px allineati agli altri tab
  $('tab-corso').querySelector('.tablbl').textContent=S9.tabCorso;
  $('tab-free').querySelector('.tablbl').textContent=S9.tabs[1];
  $('tab-home').querySelector('.tablbl').textContent=S9.lbBtn;
@@ -2329,7 +2357,7 @@ function finishLevel(){
  const wBefore=CWADD[game.c].map((_,i)=>worldUnlocked(game.c,i));
  const nextCourse=COURSE_IDS[COURSE_IDS.indexOf(game.c)+1];
  const courseBefore=nextCourse?courseUnlocked(nextCourse):true;
- saveProg(game.c,'w'+game.w+'m'+game.m,{stars:st,bestRound:completed});
+ saveProg(game.c,'w'+game.w+'m'+game.m,{stars:st,bestRound:completed,win:true});
  loadBest();
  const newW=CWADD[game.c].findIndex((_,i)=>worldUnlocked(game.c,i)&&!wBefore[i]);
  let unlockMsg=null;
@@ -2417,28 +2445,30 @@ function renderPath(){
   if(o.slices!=null && !o.locked){
    const wrapR=document.createElement('div'); wrapR.className='pnring-wrap';
    const total=3, done=Math.max(0,Math.min(total,o.slices));
-   const r=45, circ=2*Math.PI*r, gap=14, seg=(circ/total)-gap;
+   const r=45, circ=2*Math.PI*r, gap=16, seg=(circ/total)-gap;
    let arcs='';
    for(let si=0;si<total;si++){
     const rot=-82+si*(360/total);
-    const col=si<done?'#181818':'#D5D0C4';
-    arcs+='<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="5" stroke-dasharray="'+seg.toFixed(1)+' '+circ.toFixed(1)+'" stroke-linecap="round" transform="rotate('+rot+' 50 50)"/>';
+    const col=si<done?'#D97706':'#D5D0C4';
+    arcs+='<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="5.5" stroke-dasharray="'+seg.toFixed(1)+' '+circ.toFixed(1)+'" stroke-linecap="round" transform="rotate('+rot+' 50 50)"/>';
    }
    wrapR.innerHTML='<svg class="pnring-svg" viewBox="0 0 100 100">'+arcs+'</svg>';
    wrapR.appendChild(btn); outer=wrapR;
   } else if(o.ring!=null && !o.locked){
    const ring=document.createElement('div'); ring.className='pnring'; const deg=Math.round(Math.max(0,Math.min(1,o.ring))*360);
    const rs=sz+12; ring.style.width=rs+'px'; ring.style.height=rs+'px';
-   ring.style.background='conic-gradient(var(--gold) '+deg+'deg, var(--line) '+deg+'deg)'; ring.appendChild(btn); outer=ring;
+   ring.style.background='conic-gradient(#D97706 '+deg+'deg, var(--line) '+deg+'deg)'; ring.appendChild(btn); outer=ring;
   }
   if(o.next){ outer.classList.add('next'); nextEl=btn; }
   inner.appendChild(outer);
   if(o.label){ const l=document.createElement('div'); l.className='pnlbl'; l.textContent=o.label; inner.appendChild(l); }
   if(o.slices!=null && !o.locked){ const sl=document.createElement('div'); sl.className='pnslices'; sl.textContent=o.slices+'/3'+(o.sliceHint?' · '+o.sliceHint:''); inner.appendChild(sl); }
-  if(o.sub){ const s=document.createElement('div'); s.className='pnsub'; s.textContent=o.sub; inner.appendChild(s); } // seconda riga (es. intervallo "tonica")
+  if(o.sub){ const s=document.createElement('div'); s.className='pnsub'; s.textContent=o.sub; inner.appendChild(s); }
   if(o.stars!=null){ const s=document.createElement('div'); s.className='pnstars'; s.innerHTML=o.stars; inner.appendChild(s); }
   wrap.appendChild(inner); curSec.appendChild(wrap); return btn;
  }
+ const GAME_IC=['repeat','bolt','puzzle']; // 1: Simon (ripeti) · 2: Riflesso (flash) · 3: Nota mancante (puzzle)
+ const GAME_LBL=(lang==='it')?['Simon','Riflesso','Mancante']:['Simon','Reflex','Missing'];
  COURSE_IDS.forEach(c=>{
   const cOpen=unlockAll()||courseUnlocked(c);
   startSec();
@@ -2461,26 +2491,23 @@ function renderPath(){
    hdr.innerHTML='<span class="nh-top">'+hicon+'<span class="nh-name">'+nm+'</span><i class="ti ti-book-2 nh-ch"></i></span><span class="nh-iv">'+ivname+'</span>';
    curSec.appendChild(hdr);
    const panel=document.createElement('div'); panel.className='theorypanel'; panel.hidden=true;
-   const bossSkipBtn='<button class="thboss" type="button"><i class="ti ti-skull"></i> '+S9.boss+'</button>';
-   panel.innerHTML=buildTheoryBody(c,w)+'<div class="throw">'+bossSkipBtn+'<button class="thgot" type="button">'+S9.thGot+'</button></div>'; curSec.appendChild(panel);
+   panel.innerHTML=buildTheoryBody(c,w)+'<div class="throw"><button class="thgot" type="button">'+S9.thGot+'</button></div>'; curSec.appendChild(panel);
    hdr.addEventListener('click',()=>{ panel.hidden=!panel.hidden; hdr.classList.toggle('open',!panel.hidden); drawBoardLines(board); if(!panel.hidden) panel.scrollIntoView({block:'nearest'}); });
-   const tb=panel.querySelector('.thboss'); if(tb) tb.addEventListener('click',()=>showLoading(()=>beginElite(c,w),{c:c,w:w}));
    panel.querySelector('.thgot').addEventListener('click',()=>{ localStorage.setItem('it_th_'+c+'_'+w,'1'); renderPath(); });
-   // 1 cerchio = 1 livello a 3 fettine stile Duolingo:
-   // Note: 1) Facile (colori) -> 2) Normale (a orecchio) -> 3) Boss (melodia 6 a orecchio)
-   // Accordi: 1) Forma -> 2) Facile/Normale -> 3) Boss
+   // Accordi: 1) Forma + 2) Con colori + 3) Melodia; Note: 3 giochi diversi, ciascuno a 3 fettine oro (0/3 -> 3/3 = 100%)
+   if(ch){
+    const fd=formaDone(c,w);
+    node({size:78, color:colOf(k), pie:pie, ic:'shape', slices:fd?3:0, sliceHint:S9.formaMode, onClick:()=>showLoading(()=>beginShapeEx(c,w),{c:c,w:w})});
+    [0,2].forEach(m=>{ const wn=winsOf(c,w,m);
+     node({size:78, color:colOf(k), pie:pie, ic:GAME_IC[m], slices:wn, sliceHint:GAME_LBL[m], onClick:()=>startLevel(c,w,m)}); });
+   } else {
+    [0,1,2].forEach(m=>{ const wn=winsOf(c,w,m);
+     const isCur=(!localStorage.getItem('hm_elite_'+c+'_'+w) && wn<3 && nx && nx.c===c && nx.w===w && nx.m===m);
+     node({size:78, color:colOf(k), ic:GAME_IC[m], slices:wn, sliceHint:GAME_LBL[m], next:isCur, onClick:()=>startLevel(c,w,m)}); });
+   }
+   // BOSS separato (sempre tentabile come test-out per sbloccare la nota successiva)
    const eDone=!!localStorage.getItem('hm_elite_'+c+'_'+w);
-   const s1=ch?formaDone(c,w):(starsOf(c,w,0)>=1);
-   const s2=ch?(starsOf(c,w,0)>=1||starsOf(c,w,1)>=1):(starsOf(c,w,1)>=1);
-   const slicesDone=eDone?3:((s1?1:0)+(s2?1:0));
-   const sliceHint=slicesDone===0?(ch?S9.formaMode:S9.modes[0]):(slicesDone===1?(ch?S9.modes[0]:S9.modes[1]):(slicesDone===2?S9.boss:'✓'));
-   const launchNextSlice=()=>{
-    if(slicesDone===0){ if(ch) showLoading(()=>beginShapeEx(c,w),{c:c,w:w}); else startLevel(c,w,0); }
-    else if(slicesDone===1){ if(ch) startLevel(c,w,0); else startLevel(c,w,1); }
-    else { showLoading(()=>beginElite(c,w),{c:c,w:w}); }
-   };
-   const isCurrentNext=(!eDone && nx && nx.c===c && nx.w===w);
-   node({size:80, color:colOf(k), pie:pie, ic:ch?'':C[k].ic, slices:slicesDone, sliceHint:sliceHint, next:isCurrentNext, onClick:launchNextSlice});
+   node({size:78, color:colOf(k), pie:pie, ic:'skull', label:S9.boss, ring:eDone?1:0, stars:eDone?'★':null, onClick:()=>showLoading(()=>beginElite(c,w),{c:c,w:w})});
   }
  });
  box.querySelectorAll('.theorypanel .pbtn').forEach(b=>b.addEventListener('click',e=>{e.preventDefault(); e.stopPropagation(); playInterval(+b.dataset.iv);}));
@@ -2491,7 +2518,7 @@ function drawBoardLines(board){
  const svg=board&&board.querySelector('#boardlines'); if(!svg) return;
  const nodes=[...board.querySelectorAll('.pnode')]; if(nodes.length<2){ svg.innerHTML=''; return; }
  const br=board.getBoundingClientRect();
- const pt=n=>{ const r=n.getBoundingClientRect(); return [Math.round(r.left-br.left+r.width/2), Math.round(r.top-br.top+r.height/2)]; };
+ const pt=n=>{ const r=n.getBoundingClientRect(); return [Math.round(W/2), Math.round(r.top-br.top+r.height/2)]; };
  const W=board.clientWidth, H=board.scrollHeight;
  svg.setAttribute('width',W); svg.setAttribute('height',H); svg.setAttribute('viewBox','0 0 '+W+' '+H);
  let d='', prev=pt(nodes[0]);
@@ -2958,8 +2985,149 @@ function beginBossGrowMode(c,w,m,target,melR,scaleR,keep){
  startDrone(); showDroneToggle(true);
  bossGrowIntro();
 }
-function beginDifficile(c,w,keep){ // DIFFICILE: Simon progressivo fino a 6 note solo a orecchio, 1 riascolto, niente scala
- beginBossGrowMode(c,w,2,6,1,0,keep);
+// ===== GIOCO 2: RIFLESSO (Flash / Bop-It sinestetico: 8 -> 10 -> 12 note singole sul drone sempre piu' veloci) =====
+function beginNormale(c,w,keep){
+ clearTimers(); stopAllHeld(); stopMic(); resetSpeed();
+ const pool=levelPool(c,w);
+ const wins=winsOf(c,w,1);
+ const target=wins<=0?8:(wins===1?10:12);
+ game={kind:'reflex', c:c, w:w, m:1, name:levelName(c,w), notes:pool, study:studyNote(c,w), target:target, hits:0, lives:3, curNote:-1, lastNote:-1};
+ if(!keep) root=Math.floor(Math.random()*12); state='wait'; seq=[]; dur=[];
+ setView('free');
+ $('tab-free').classList.remove('on'); $('tab-corso').classList.add('on');
+ showGameTop((lang==='it'?'Riflesso':'Reflex')+' · '+levelName(c,w));
+ $('rowsetup').hidden=true; $('goalbar').hidden=true; $('chordbar').hidden=true; $('chordseqrow').hidden=true; $('modechip').hidden=true;
+ $('round').textContent='0'; $('best').textContent=String(target); $('bestlbl').textContent=S9.bossTarget; $('reveal').innerHTML='';
+ $('bscale').hidden=true; $('rehtxt').textContent=S9.rehear; $('rehear').style.opacity='1';
+ $('bossbar').hidden=false; renderBossBar();
+ render(); bumpPlays(c); bumpStreak();
+ startDrone(); showDroneToggle(true);
+ setStatus(lang==='it'?'Ascolta la nota e tocca (o suona) il colore al volo!':'Hear the note and tap (or play) its color fast!');
+ // Orienta l'orecchio su Casa e poi lancia la prima nota
+ timers.push(setTimeout(()=>{ flash(0,360,true); tone(60+root,0.5); },320));
+ timers.push(setTimeout(reflexNext,1050));
+}
+function reflexNext(){
+ clearTimers(); state='play';
+ const pool=game.notes;
+ let k=pool[Math.floor(Math.random()*pool.length)];
+ if(game.study!=null && pool.includes(game.study) && Math.random()<0.38 && game.study!==game.lastNote) k=game.study;
+ else { let g=0; while(g++<6 && k===game.lastNote && pool.length>1) k=pool[Math.floor(Math.random()*pool.length)]; }
+ game.curNote=k; game.lastNote=k;
+ $('round').textContent=String(game.hits+1);
+ reflexPlayCur();
+}
+function reflexPlayCur(){
+ if(game.kind!=='reflex'||game.curNote<0) return;
+ ensureCtx(); clearTimers(); state='play';
+ pulse(260); tone(60+root+game.curNote,0.55);
+ timers.push(setTimeout(()=>{ state='input'; setStatus((lang==='it'?'Quale colore era? ':'Which color? ')+(game.hits+1)+'/'+game.target); },260));
+}
+function reflexPress(k,held){
+ if(state!=='input'||game.kind!=='reflex') return; ensureCtx();
+ recordHit(game.curNote, k===game.curNote);
+ if(k===game.curNote){
+  flash(k,240,true); if(!held) tone(60+root+k,0.3);
+  game.hits++; $('round').textContent=String(game.hits);
+  if(game.hits>=game.target){
+   state='over'; chime();
+   const st=game.lives===3?3:2;
+   saveProg(game.c,'w'+game.w+'m1',{stars:st,bestRound:game.target,win:true});
+   modeWinCelebrate(1,st); return;
+  }
+  state='wait';
+  const gap=Math.max(300, 680-game.hits*32);
+  setStatus((lang==='it'?'Presa! ':'Nice! ')+game.hits+'/'+game.target,'ok');
+  timers.push(setTimeout(reflexNext,gap));
+ } else {
+  game.lives--; buzz(); renderBossBar();
+  flash(game.curNote,480,true); // mostra subito il colore giusto per fissare l'associazione
+  if(game.lives<=0){
+   state='over'; $('bossbar').hidden=true;
+   setStatus(lang==='it'?'Finito! Premi Play per riprovare':'Out of lives! Tap Play to retry','err');
+   centerPlay(); return;
+  }
+  state='wait';
+  setStatus(lang==='it'?'Era '+S9.INM[game.curNote]+' · riprova!':'It was '+S9.INM[game.curNote]+' · try again!','err');
+  timers.push(setTimeout(reflexPlayCur,850));
+ }
+}
+
+// ===== GIOCO 3: NOTA MANCANTE (Echo: senti frase da 4 note, poi risentila con 1 buco "?" e riempilo) =====
+function beginDifficile(c,w,keep){
+ clearTimers(); stopAllHeld(); stopMic(); resetSpeed();
+ const pool=levelPool(c,w);
+ const wins=winsOf(c,w,2);
+ const target=wins<=0?4:(wins===1?5:6);
+ game={kind:'missing', c:c, w:w, m:2, name:levelName(c,w), notes:pool, study:studyNote(c,w), target:target, solved:0, lives:3, phrase:[], hole:1};
+ if(!keep) root=Math.floor(Math.random()*12); state='wait'; seq=[]; dur=[];
+ setView('free');
+ $('tab-free').classList.remove('on'); $('tab-corso').classList.add('on');
+ showGameTop((lang==='it'?'Nota mancante':'Missing note')+' · '+levelName(c,w));
+ $('rowsetup').hidden=true; $('goalbar').hidden=true; $('chordbar').hidden=true; $('chordseqrow').hidden=true; $('modechip').hidden=true;
+ $('round').textContent='0'; $('best').textContent=String(target); $('bestlbl').textContent=S9.bossTarget; $('reveal').innerHTML='';
+ $('bscale').hidden=true; $('rehtxt').textContent=S9.rehear; $('rehear').style.opacity='1';
+ $('bossbar').hidden=false; renderBossBar();
+ render(); bumpPlays(c); bumpStreak();
+ startDrone(); showDroneToggle(true);
+ timers.push(setTimeout(missingNext,400));
+}
+function missingNext(){
+ clearTimers(); state='play';
+ const pool=game.notes;
+ const ph=randMelody(pool,4,game.study);
+ const hole=1+Math.floor(Math.random()*3); // buco su nota 2, 3 o 4 (mai Casa iniziale)
+ game.phrase=ph; game.hole=hole;
+ $('round').textContent=String(game.solved+1);
+ missingPlayPhrase();
+}
+function missingPlayPhrase(){
+ if(game.kind!=='missing'||!game.phrase.length) return;
+ ensureCtx(); clearTimers(); state='play';
+ const ph=game.phrase, stepMs=420;
+ setStatus(lang==='it'?'1. Ascolta la frase intera…':'1. Listen to the full phrase…');
+ let t=260;
+ // Passaggio 1: frase intera con flash e suono
+ ph.forEach(k=>{ timers.push(setTimeout(()=>{ flash(k,stepMs-80,true); tone(60+root+k,0.34); },t)); t+=stepMs; });
+ t+=520;
+ timers.push(setTimeout(()=>{ setStatus(lang==='it'?'2. Quale nota manca al "?"':'2. Which note is missing at "?"'); },t-120));
+ // Passaggio 2: stessa frase ma con il buco "?" silenzioso
+ ph.forEach((k,i)=>{
+  timers.push(setTimeout(()=>{
+   if(i===game.hole){ centerMsg('?'); }
+   else { flash(k,stepMs-80,true); tone(60+root+k,0.34); }
+  },t));
+  t+=stepMs;
+ });
+ timers.push(setTimeout(()=>{ state='input'; clearCenter(); setStatus((lang==='it'?'Tocca la nota mancante · ':'Tap the missing note · ')+(game.solved+1)+'/'+game.target); },t+120));
+}
+function missingPress(k,held){
+ if(state!=='input'||game.kind!=='missing') return; ensureCtx();
+ const ans=game.phrase[game.hole];
+ recordHit(ans, k===ans);
+ if(k===ans){
+  flash(k,320,true); if(!held) tone(60+root+k,0.38);
+  game.solved++; $('round').textContent=String(game.solved);
+  if(game.solved>=game.target){
+   state='over'; chime();
+   const st=game.lives===3?3:2;
+   saveProg(game.c,'w'+game.w+'m2',{stars:st,bestRound:game.target,win:true});
+   modeWinCelebrate(2,st); return;
+  }
+  state='wait';
+  setStatus((lang==='it'?'Esatto! ':'Correct! ')+game.solved+'/'+game.target,'ok');
+  timers.push(setTimeout(missingNext,750));
+ } else {
+  game.lives--; buzz(); renderBossBar(); flash(k,280,true); if(!held) tone(60+root+k,0.35);
+  if(game.lives<=0){
+   state='over'; $('bossbar').hidden=true;
+   setStatus(lang==='it'?'Era '+S9.INM[ans]+' · Premi Play per riprovare':'It was '+S9.INM[ans]+' · Tap Play to retry','err');
+   centerPlay(); return;
+  }
+  state='wait';
+  setStatus(lang==='it'?'Quasi! Riascolta la frase…':'Almost! Listen again…','err');
+  timers.push(setTimeout(missingPlayPhrase,900));
+ }
 }
 // suona la scala in salita; ritorna il tempo finale
 function bossScaleSeq(t0){
@@ -3016,7 +3184,7 @@ function bossGrowWin(){ // NORMALE / DIFFICILE: costruzione nota per nota a orec
  const gm=(game.m!=null?game.m:2);
  const maxM=(game.maxMelReplays!=null?game.maxMelReplays:3), maxS=(game.maxScaleReplays!=null?game.maxScaleReplays:3);
  const st=(game.lives===3&&game.melReplays===maxM&&game.scaleReplays===maxS)?3:2;
- saveProg(game.c,'w'+game.w+'m'+gm,{stars:st,bestRound:game.target}); dominateBelow(game.c,game.w,gm);
+ saveProg(game.c,'w'+game.w+'m'+gm,{stars:st,bestRound:game.target,win:true}); dominateBelow(game.c,game.w,gm);
  modeWinCelebrate(gm,st);
 }
 // RISCALDAMENTO della teoria: melodia che cresce 1->7 con SOLO casa + la nota nuova, MOSTRATA, per abituarsi alla sensazione
@@ -3044,16 +3212,15 @@ function warmupWin(){
  $('celtitle').textContent=S9.thWinT; $('celname').innerHTML='<b>'+game.name+'</b>'; $('celtap').textContent=S9.unlockTap;
  celebrateCb=()=>showLevels(); $('celebrate').hidden=false; chime(); setTimeout(chime,260);
 }
-function beginElite(c,w,keep){ // BOSS di fine livello: ricostruzione da 7 SOLO a orecchio; la tonica si fissa all'apertura (keep=restart, stessa tonalita')
+function beginElite(c,w,keep){ // BOSS separato: melodia completa SOLO a orecchio (5 note sui primi 2 livelli, 6 dopo)
  clearTimers(); stopAllHeld(); stopMic();
  const pool=levelPool(c,w);
+ const len=(c==='pent'&&w<2)?5:6;
  const rt=keep?root:Math.floor(Math.random()*12);
- startBossLike({kind:'boss', elite:true, earOnly:true, c:c, w:w, name:levelName(c,w), seq:randMelody(pool,6,studyNote(c,w)), notes:pool, lives:3, replays:3, root:rt}, S9.boss+' · '+levelName(c,w));
+ startBossLike({kind:'boss', elite:true, earOnly:true, c:c, w:w, name:levelName(c,w), seq:randMelody(pool,len,studyNote(c,w)), notes:pool, lives:3, replays:3, root:rt}, S9.boss+' · '+levelName(c,w));
 }
-function beginNormale(c,w,keep){ // NORMALE: Simon progressivo fino a 5 note solo a orecchio, 3 riascolti + 3 scala
- beginBossGrowMode(c,w,1,5,3,3,keep);
-}
-function dominateBelow(c,w,m){ const set=i=>saveProg(c,'w'+w+'m'+i,{stars:3,bestRound:7}); if(m==='boss'){set(0);set(1);set(2); if(!isChord(c,w))set('t');} else if(m===1||m===2){set(0); if(!isChord(c,w))set('t');} } // generoso: battere il Boss (skip) regala ★★★ ai modi e al Training sotto
+// beginNormale (Gioco 2: Riflesso) definito sopra con beginDifficile (Gioco 3: Nota mancante)
+function dominateBelow(c,w,m){ const set=(i,w3)=>saveProg(c,'w'+w+'m'+i,{stars:3,bestRound:6,wins:w3?3:undefined}); if(m==='boss'){set(0,true);set(1,true);set(2,true); if(!isChord(c,w))set('t',true);} } // battere il Boss completa al 100% il livello
 function modeWinCelebrate(m,st){ $('bossbar').hidden=true; $('freetry').hidden=true;
  $('celico').innerHTML='<div style="display:flex;justify-content:center"><span style="color:var(--gold);letter-spacing:3px;font-size:34px">'+starsStr(st)+'</span></div>';
  $('celtitle').textContent=S9.modes[m]+' ✓'; $('celname').innerHTML='<b>'+game.name+'</b>'; $('celtap').textContent=S9.unlockTap;
@@ -3346,9 +3513,9 @@ function chordWin(){
 function bossWin(){
  if(game.daily){ dailyWin(); return; } // Sfida del giorno
  if(game.review){ reviewWin(); return; } // Ripasso mirato
- if(game.m===1){ // NORMALE: ricostruzione vista
-  const st=(game.replays===3)?3:2; saveProg(game.c,'w'+game.w+'m1',{stars:st,bestRound:game.seq.length}); dominateBelow(game.c,game.w,1);
-  modeWinCelebrate(1,st); return;
+ if(game.m===1||game.m===2){ // GIOCO 3 Melodia intera (o legacy m=1)
+  const gm=game.m, st=(game.replays===3)?3:2; saveProg(game.c,'w'+game.w+'m'+gm,{stars:st,bestRound:game.seq.length,win:true});
+  modeWinCelebrate(gm,st); return;
  }
  // BOSS (ex Elite): sblocca nota + livello, 9/9 generoso
  localStorage.setItem('hm_elite_'+game.c+'_'+game.w,'1'); dominateBelow(game.c,game.w,'boss'); addXP(120); // XP Boss
@@ -3421,7 +3588,7 @@ function centerPlay(){
  const d=Math.round(S*0.18); // cerchio play a meta' del centro (#ctr e' S*0.36)
  ct.innerHTML='<div style="width:'+d+'px;height:'+d+'px;border-radius:50%;background:var(--text);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3)"><i class="ti ti-player-play" style="font-size:'+Math.round(d*0.5)+'px;color:var(--bg)"></i></div>';
  ct.style.opacity='1'; ct.style.pointerEvents='auto';
- ct.onclick=()=>{ if(state==='idle'||state==='over'){ if(game.endless){ beginEndless(); } else if(game.daily){ beginDaily(); } else if(game.review){ beginReview(); } else if(game.kind==='shapeex'){ beginShapeEx(game.c,game.w,true); } else if(game.kind==='chord'){ beginChord(); } else if(game.kind==='bossgrow'){ game.m===1?beginNormale(game.c,game.w,true):beginDifficile(game.c,game.w,true); } else if(game.kind==='boss'){ beginElite(game.c,game.w,true); } else beginGame(); } }; // restart boss: keep=true -> stessa tonalita'
+ ct.onclick=()=>{ if(state==='idle'||state==='over'){ if(game.endless){ beginEndless(); } else if(game.daily){ beginDaily(); } else if(game.review){ beginReview(); } else if(game.kind==='reflex'){ beginNormale(game.c,game.w,true); } else if(game.kind==='missing'){ beginDifficile(game.c,game.w,true); } else if(game.kind==='shapeex'){ beginShapeEx(game.c,game.w,true); } else if(game.kind==='chord'){ beginChord(); } else if(game.kind==='bossgrow'){ game.m===1?beginNormale(game.c,game.w,true):beginDifficile(game.c,game.w,true); } else if(game.kind==='boss'){ beginElite(game.c,game.w,true); } else beginGame(); } }; // restart boss: keep=true -> stessa tonalita'
 }
 function clearCenter(){const ct=$('ctr'); if(ct){delete ct.dataset.mode; ct.style.opacity='0'; ct.style.pointerEvents='none'; ct.onclick=null;}}
 function clearTimers(){timers.forEach(t=>clearTimeout(t)); timers=[];}
@@ -3523,10 +3690,10 @@ function showLoading(cb,ctx){
  $('pr-skip').textContent=S9.prTap;
  const pr=$('preroll'); pr.hidden=false;
  const bar=$('pr-bar'); bar.style.transition='none'; bar.style.width='0';
- requestAnimationFrame(()=>{bar.style.transition='width 4.5s linear'; bar.style.width='100%';});
+ requestAnimationFrame(()=>{bar.style.transition='width 3s linear'; bar.style.width='100%';});
  let done=false;
  const go=()=>{if(done)return; done=true; pr.hidden=true; pr.onclick=null; cb&&cb();};
- timers.push(setTimeout(go,4500));
+ timers.push(setTimeout(go,3000));
  pr.onclick=go;
 }
 function beginGame(){
@@ -3628,41 +3795,55 @@ function tasteMelody(){
 
 let micOn=false, micStream=null, micAn=null, micBuf=null, micTimer=null, micGlowed=-1;
 let det={pc:-1,count:0,locked:false,lockedPc:-1,silence:0};
+// YIN (CMNDF) pitch detector: molto piu' stabile su chitarra (anche corde basse E2 = 82 Hz) e voce rispetto all'autocorrelazione semplice
 function autoCorrelate(buf,sr){
- let SIZE=buf.length, rms=0;
- for(let i=0;i<SIZE;i++){const v=buf[i]; rms+=v*v;}
- rms=Math.sqrt(rms/SIZE);
- if(rms<0.01) return -1;
- // ritaglia i bordi silenziosi
- let r1=0,r2=SIZE-1;
- for(let i=0;i<SIZE/2;i++) if(Math.abs(buf[i])<0.2){r1=i;break;}
- for(let i=1;i<SIZE/2;i++) if(Math.abs(buf[SIZE-i])<0.2){r2=SIZE-i;break;}
- buf=buf.slice(r1,r2); SIZE=buf.length;
- if(SIZE<256) return -1;
- // calcola l'autocorrelazione SOLO per i lag musicali utili (60..1600 Hz)
- const minLag=Math.max(2,Math.floor(sr/1600)), maxLag=Math.min(SIZE-1,Math.ceil(sr/60));
- const c=new Float32Array(maxLag+1);
- for(let i=0;i<=maxLag;i++){let s=0; for(let j=0;j<SIZE-i;j++) s+=buf[j]*buf[j+i]; c[i]=s;}
- // salta la discesa iniziale, poi prendi il primo picco forte (la fondamentale)
- let d=minLag; while(d<maxLag&&c[d]>c[d+1]) d++;
- let maxval=-1,maxpos=-1;
- for(let i=d;i<=maxLag;i++){if(c[i]>maxval){maxval=c[i];maxpos=i;}}
- if(maxpos<1) return -1;
- if(c[0]>0&&maxval/c[0]<0.4) return -1; // poca periodicita' = non e' una nota
- // affinamento del picco a lag FRAZIONARI (autocorrelazione interpolata): risoluzione molto piu' fine = note acute piu' precise
- const corrAt=(lag)=>{const i0=Math.floor(lag),fr=lag-i0,lim=SIZE-i0-1; let s=0; for(let j=0;j<lim;j++)s+=buf[j]*(buf[j+i0]*(1-fr)+buf[j+i0+1]*fr); return s;};
- let T0=maxpos, bv=maxval;
- for(let lag=maxpos-1; lag<=maxpos+1; lag+=0.2){ if(lag<minLag||lag>=SIZE-1) continue; const v=corrAt(lag); if(v>bv){bv=v; T0=lag;} }
- const dx=0.2, y1=corrAt(T0-dx), y2=corrAt(T0), y3=corrAt(T0+dx);
- const a=(y1+y3-2*y2)/2, b=(y3-y1)/2;
- if(a) T0=T0-(b/(2*a))*dx;
+ const N=buf.length;
+ let rms=0;
+ for(let i=0;i<N;i++){const v=buf[i]; rms+=v*v;}
+ rms=Math.sqrt(rms/N);
+ if(rms<0.012) return -1;
+ const minLag=Math.max(4,Math.floor(sr/1350));
+ const maxLag=Math.min(Math.floor(N/2)-2,Math.ceil(sr/65));
+ if(maxLag<=minLag) return -1;
+ const W=N-maxLag;
+ const d=new Float32Array(maxLag+1);
+ for(let tau=1;tau<=maxLag;tau++){
+  let s=0;
+  for(let j=0;j<W;j++){ const diff=buf[j]-buf[j+tau]; s+=diff*diff; }
+  d[tau]=s;
+ }
+ // Cumulative mean normalized difference function (CMNDF)
+ const cmnd=new Float32Array(maxLag+1);
+ cmnd[0]=1;
+ let running=0;
+ for(let tau=1;tau<=maxLag;tau++){
+  running+=d[tau];
+  cmnd[tau]=running>0?(d[tau]*tau/running):1;
+ }
+ // Primo minimo locale sotto soglia YIN 0.16 (evita salti su ottava/quinta armonica)
+ let bestTau=-1;
+ const thresh=0.16;
+ for(let tau=minLag;tau<maxLag;tau++){
+  if(cmnd[tau]<thresh){
+   while(tau+1<maxLag && cmnd[tau+1]<cmnd[tau]) tau++;
+   bestTau=tau; break;
+  }
+ }
+ if(bestTau<0) return -1;
+ // Interpolazione parabolica sul minimo per precisione sub-campione
+ let T0=bestTau;
+ if(bestTau>minLag && bestTau<maxLag){
+  const y1=cmnd[bestTau-1], y2=cmnd[bestTau], y3=cmnd[bestTau+1];
+  const denom=2*(y1-2*y2+y3);
+  if(denom) T0=bestTau+(y1-y3)/denom;
+ }
  const f=sr/T0;
- return (f>60&&f<1600)?f:-1;
+ return (f>65&&f<1350)?f:-1;
 }
 function micGlow(k){
  if(micGlowed===k) return;
- if(micGlowed>=0){const o=$('b'+micGlowed); if(o) o.style.outline='';}
- if(k>=0){const b=$('b'+k); if(b) b.style.outline='3px solid rgba(255,255,255,0.65)';}
+ if(micGlowed>=0){const o=$('b'+micGlowed); if(o){o.style.outline=''; o.style.outlineOffset='';}}
+ if(k>=0){const b=$('b'+k); if(b){b.style.outline='3px solid #181818'; b.style.outlineOffset='2px';}}
  micGlowed=k;
 }
 function micLoop(){
@@ -3675,12 +3856,15 @@ function micLoop(){
   return;
  }
  det.silence=0;
- // media (mediana) su 3 frame: toglie il tremolio della stima, soprattutto sulle acute
+ // Mediana su 3 frame: elimina il tremolio e i transitori del plettro
  if(!det.fbuf) det.fbuf=[];
  det.fbuf.push(f); if(det.fbuf.length>3) det.fbuf.shift();
  const fs=det.fbuf.slice().sort((a,b)=>a-b); const fmed=fs[(fs.length-1)>>1];
  const midi=69+12*Math.log2(fmed/440);
- const pcAbs=((Math.round(midi))%12+12)%12;
+ const nearest=Math.round(midi);
+ // Tolleranza intonazione +-35 centesimi: ignora glissati/transizioni tra note
+ if(Math.abs(midi-nearest)>0.35) return;
+ const pcAbs=((nearest)%12+12)%12;
  const k=(pcAbs-(root%12)+12)%12;
  micGlow(k);
  $('micline').innerHTML='♪ '+NOTE[pcAbs]+' · <b>'+IV[k]+'</b> ('+DEG[k]+') · '+Math.round(fmed)+' Hz';
@@ -3689,7 +3873,9 @@ function micLoop(){
  if(det.locked&&k!==det.lockedPc) det.locked=false;
  if(!det.locked&&det.count>=3){
   if(activeSet().includes(k)){
-   if(game.kind==='boss') bossHit(k,true);
+   if(game.kind==='reflex') reflexPress(k,true);
+   else if(game.kind==='missing') missingPress(k,true);
+   else if(game.kind==='boss') bossHit(k,true);
    else if(game.kind==='bossgrow') bossGrowPress(k,true);
    else if(game.kind==='shapeex') shapeExPress(k,true);
    else if(game.kind==='chord') chordPress(k,true);
@@ -3703,9 +3889,12 @@ async function startMic(){
   ensureCtx();
   micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
   const src=ctx.createMediaStreamSource(micStream);
-  micAn=ctx.createAnalyser(); micAn.fftSize=2048;
+  // Filtri leggeri per tagliare ronzii <65Hz e armoniche/plettro >1400Hz
+  const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=65;
+  const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1400;
+  micAn=ctx.createAnalyser(); micAn.fftSize=4096;
   micBuf=new Float32Array(micAn.fftSize);
-  src.connect(micAn);
+  src.connect(hp); hp.connect(lp); lp.connect(micAn);
   micTimer=setInterval(micLoop,50);
   micOn=true;
   $('miccb').setAttribute('aria-pressed','true');
@@ -3726,6 +3915,8 @@ function stopMic(){
 function press(k,held){
  if(game.kind==='tut'){tutPress(k); return;}
  if(game.kind==='casa'){casaPress(k); return;}
+ if(game.kind==='reflex'){ if(state==='input'){reflexPress(k,held);} else if(state==='idle'||state==='over'){ensureCtx(); flash(k,300,true); tone(60+root+k,0.38);} return; }
+ if(game.kind==='missing'){ if(state==='input'){missingPress(k,held);} else if(state==='idle'||state==='over'){ensureCtx(); flash(k,300,true); tone(60+root+k,0.38);} return; }
  if(game.kind==='boss'){ if(state==='input'){bossHit(k,held);} else if(state==='idle'||state==='over'){ensureCtx(); flash(k,300,true); tone(60+root+k,0.38);} return; }
  if(game.kind==='bossgrow'){ if(state==='input'){bossGrowPress(k,held);} else if(state==='idle'||state==='over'){ensureCtx(); flash(k,300,true); tone(60+k,0.38);} return; }
  if(game.kind==='shapeex'){ if(state==='input'){shapeExPress(k,held);} else if(state==='idle'||state==='over'){ensureCtx(); flash(k,300,true); tone(60+root+k,0.38);} return; }
@@ -3798,7 +3989,7 @@ $('wel-skip').addEventListener('click',()=>{localStorage.setItem('hm_welcome_see
 $('wel-forkyes').addEventListener('click',()=>welPick('mus'));
 $('wel-forkno').addEventListener('click',()=>welPick('beg'));
 $('wel-sound').addEventListener('click',function(){this.blur(); ensureCtx(); tone(60,0.85); this.classList.remove('pulse'); void this.offsetWidth; this.classList.add('pulse');}); // controllo suono = la nota "casa" del gioco (colore+simbolo)
-$('rehear').addEventListener('click',function(){this.blur(); if(game.kind==='shapeex'){shapeExReplay(); return;} if(game.kind==='chord'){chordReplay(); return;} if(game.kind==='bossgrow'){bossMelodyReplay(); return;} if(game.kind==='boss'){bossReplay(); return;} if(seq.length&&(state==='input'||state==='over')){usedRehear=true; updateGoal(); ensureCtx(); playSeq();}});
+$('rehear').addEventListener('click',function(){this.blur(); if(game.kind==='reflex'){reflexPlayCur(); return;} if(game.kind==='missing'){missingPlayPhrase(); return;} if(game.kind==='shapeex'){shapeExReplay(); return;} if(game.kind==='chord'){chordReplay(); return;} if(game.kind==='bossgrow'){bossMelodyReplay(); return;} if(game.kind==='boss'){bossReplay(); return;} if(seq.length&&(state==='input'||state==='over')){usedRehear=true; updateGoal(); ensureCtx(); playSeq();}});
 $('bscale').addEventListener('click',function(){this.blur(); bossScaleReplay();});
 $('scsel').addEventListener('change',e=>{scale=e.target.value; clearTimers(); seq=[]; state='idle'; $('round').textContent='–'; setStatus(''); $('reveal').innerHTML=''; render(); renderSig(); renderChords(); loadBest();});
 $('rootsel').addEventListener('change',e=>{root=+e.target.value; updateNotes();});
@@ -3842,7 +4033,7 @@ migrateCoins(); // chi ha gia' progressi riceve le monete pari all'XP gia' guada
 rebalanceCoins(); // + bonus retroattivo per il ribilanciamento delle ricompense (~2,5x)
 showLevels(); // all'avvio sempre sul Corso
 if(!localStorage.getItem('hm_welcome_seen')) showWelcome();
-const APP_VER='2.37'; $('ver').textContent='v'+APP_VER+' alpha';
+const APP_VER='2.40'; $('ver').textContent='v'+APP_VER;
 // l'audio iOS si sospende quando l'app va in background/blocco schermo: lo riattivo al ritorno
 ['visibilitychange','focus','pageshow'].forEach(ev=>window.addEventListener(ev,()=>{ if(document.visibilityState!=='hidden' && ctx && ctx.state==='suspended') ctx.resume().catch(()=>{}); }));
 if('serviceWorker' in navigator){
