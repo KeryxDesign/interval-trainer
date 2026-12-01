@@ -602,6 +602,9 @@ button.btn.primary:active{transform:translateY(2px); box-shadow:0 1px 0 #000;}
 .thslot .thslot-opt{font-family:"JetBrains Mono",monospace; font-size:10px; font-weight:600; color:var(--muted); text-transform:lowercase; letter-spacing:.02em;}
 .thslot.done{border-color:#D97706;}
 .thslot.done i,.thslot.done .thslot-opt{color:#D97706;}
+.pnode.goldfull{background:linear-gradient(145deg,#FBBF24,#D97706) !important; color:#1A1205 !important; box-shadow:0 4px 0 #92400E, inset 0 1px 0 rgba(255,255,255,.55) !important;}
+.pnode.goldfull i.pic{color:#1A1205 !important; text-shadow:none !important;}
+.pnslices.goldfull{color:#B45309 !important;}
 #boardlines{z-index:0 !important;}
 .pnwrap{justify-content:center !important; padding-left:0 !important; padding-right:0 !important;}
 .pnwrap.left,.pnwrap.right{transform:none !important; margin-left:0 !important; margin-right:0 !important;}
@@ -2477,9 +2480,10 @@ function renderPath(){
   const wrap=document.createElement('div'); wrap.className='pnwrap'+(first?' first':'')+side; first=false;
   const inner=document.createElement('div'); inner.className='pninner';
   const grey=o.locked||o.testout; // testout = giocabile (Boss skip) ma grigio col lucchetto rosso
-  const btn=document.createElement('button'); btn.className='pnode'+(o.locked?' locked':'')+(o.testout?' testout':'')+(o.pie&&!grey?' pie':'');
+  const goldFull=!grey && ((o.slices!=null && o.slices>=3) || (o.ring!=null && o.ring>=1));
+  const btn=document.createElement('button'); btn.className='pnode'+(o.locked?' locked':'')+(o.testout?' testout':'')+(goldFull?' goldfull':(o.pie&&!grey?' pie':''));
   const sz=o.size||88; // tutti i nodi alla stessa dimensione (ex-boss)
-  const bg = grey ? '' : (o.pie ? 'background:'+pieBg(o.pie)+';color:#fff;' : 'background:'+o.color+';');
+  const bg = (grey||goldFull) ? '' : (o.pie ? 'background:'+pieBg(o.pie)+';color:#fff;' : 'background:'+o.color+';');
   btn.style.cssText=bg+'width:'+sz+'px;height:'+sz+'px';
   let ih=(grey||o.ic)?'<i class="ti ti-'+(grey?'lock':o.ic)+' pic" style="font-size:'+Math.round(sz*(o.ex?0.36:0.42))+'px"></i>':''; // torta accordo = nessun simbolo, i colori SONO il simbolo
   if(o.ex) ih+='<i class="ti ti-'+o.ex+' pndiff-in"></i>'; // simbolo univoco dell'esercizio DENTRO al cerchio
@@ -2507,7 +2511,7 @@ function renderPath(){
   if(o.next){ outer.classList.add('next'); nextEl=btn; const tag=document.createElement('div'); tag.className='pnnexttag'; tag.textContent=(lang==='it'?'PROSSIMO':'NEXT'); inner.appendChild(tag); }
   inner.appendChild(outer);
   if(o.label){ const l=document.createElement('div'); l.className='pnlbl'; l.textContent=o.label; inner.appendChild(l); }
-  if(o.slices!=null && !o.locked){ const sl=document.createElement('div'); sl.className='pnslices'; sl.textContent=o.slices+'/3'+(o.sliceHint?' · '+o.sliceHint:''); inner.appendChild(sl); }
+  if(o.slices!=null && !o.locked){ const sl=document.createElement('div'); sl.className='pnslices'+(goldFull?' goldfull':''); sl.textContent=o.slices+'/3'+(o.sliceHint?' · '+o.sliceHint:''); inner.appendChild(sl); }
   if(o.sub){ const s=document.createElement('div'); s.className='pnsub'; s.textContent=o.sub; inner.appendChild(s); }
   if(o.stars!=null){ const s=document.createElement('div'); s.className='pnstars'; s.innerHTML=o.stars; inner.appendChild(s); }
   wrap.appendChild(inner); curSec.appendChild(wrap); return btn;
@@ -4076,7 +4080,7 @@ migrateCoins(); // chi ha gia' progressi riceve le monete pari all'XP gia' guada
 rebalanceCoins(); // + bonus retroattivo per il ribilanciamento delle ricompense (~2,5x)
 showLevels(); // all'avvio sempre sul Corso
 if(!localStorage.getItem('hm_welcome_seen')) showWelcome();
-const APP_VER='2.42'; $('ver').textContent='v'+APP_VER;
+const APP_VER='2.43'; $('ver').textContent='v'+APP_VER;
 // l'audio iOS si sospende quando l'app va in background/blocco schermo: lo riattivo al ritorno
 ['visibilitychange','focus','pageshow'].forEach(ev=>window.addEventListener(ev,()=>{ if(document.visibilityState!=='hidden' && ctx && ctx.state==='suspended') ctx.resume().catch(()=>{}); }));
 if('serviceWorker' in navigator){
