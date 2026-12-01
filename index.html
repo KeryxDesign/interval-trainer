@@ -596,6 +596,12 @@ button.btn.primary:active{transform:translateY(2px); box-shadow:0 1px 0 #000;}
 #welcome b{color:hsl(0,78%,48%) !important;}
 .pnring-wrap.next .pnode{box-shadow:0 4px 0 rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.35) !important;}
 .pnnexttag{background:var(--text); color:var(--bg); font-family:"JetBrains Mono",monospace; font-size:10px; font-weight:700; letter-spacing:.08em; padding:3px 9px; border-radius:999px; margin-bottom:5px;}
+.thslot{position:relative; z-index:2; display:inline-flex; align-items:center; gap:7px; margin:6px 0 12px; padding:7px 14px; border-radius:999px; background:var(--surface); border:1px solid #D3CEC2; box-shadow:0 2px 0 #CFC9BC; color:var(--text); font-family:"Jost",sans-serif; font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; cursor:pointer;}
+.thslot:active{transform:translateY(1px); box-shadow:0 1px 0 #CFC9BC;}
+.thslot i{font-size:15px; color:var(--muted);}
+.thslot .thslot-opt{font-family:"JetBrains Mono",monospace; font-size:10px; font-weight:600; color:var(--muted); text-transform:lowercase; letter-spacing:.02em;}
+.thslot.done{border-color:#D97706;}
+.thslot.done i,.thslot.done .thslot-opt{color:#D97706;}
 #boardlines{z-index:0 !important;}
 .pnwrap{justify-content:center !important; padding-left:0 !important; padding-right:0 !important;}
 .pnwrap.left,.pnwrap.right{transform:none !important; margin-left:0 !important; margin-right:0 !important;}
@@ -2527,11 +2533,17 @@ function renderPath(){
    const hdr=document.createElement('button'); hdr.className='notehdr'+(thDone?' done':'');
    const hicon=ch?'<span class="nh-pie" style="background:'+pieBg(pie)+'"></span>':'<i class="ti ti-'+C[k].ic+'" style="color:'+C[k].h+'"></i>';
    const ivname=ch?S9.qualBuild[ch.q]:(S9.INM[k]+(S9.DEG[k]&&S9.DEG[k]!==S9.INM[k]?' · '+S9.DEG[k]:''));
-   hdr.innerHTML='<span class="nh-top">'+hicon+'<span class="nh-name">'+nm+'</span><i class="ti ti-book-2 nh-ch"></i></span><span class="nh-iv">'+ivname+'</span>';
+   hdr.innerHTML='<span class="nh-top">'+hicon+'<span class="nh-name">'+nm+'</span></span><span class="nh-iv">'+ivname+'</span>';
    curSec.appendChild(hdr);
+   // Slot di teoria opzionale all'inizio di ogni livello (non blocca mai i giochi)
+   const thSlot=document.createElement('button'); thSlot.type='button'; thSlot.className='thslot'+(thDone?' done':'');
+   thSlot.innerHTML='<i class="ti ti-book-2"></i><span>'+(lang==='it'?'Teoria':'Theory')+'</span><span class="thslot-opt">'+(thDone?'✓':(lang==='it'?'· opzionale':'· optional'))+'</span>';
+   curSec.appendChild(thSlot);
    const panel=document.createElement('div'); panel.className='theorypanel'; panel.hidden=true;
    panel.innerHTML=buildTheoryBody(c,w)+'<div class="throw"><button class="thgot" type="button">'+S9.thGot+'</button></div>'; curSec.appendChild(panel);
-   hdr.addEventListener('click',()=>{ panel.hidden=!panel.hidden; hdr.classList.toggle('open',!panel.hidden); drawBoardLines(board); if(!panel.hidden) panel.scrollIntoView({block:'nearest'}); });
+   const toggleTheory=()=>{ panel.hidden=!panel.hidden; hdr.classList.toggle('open',!panel.hidden); thSlot.classList.toggle('open',!panel.hidden); drawBoardLines(board); if(!panel.hidden) panel.scrollIntoView({block:'nearest'}); };
+   hdr.addEventListener('click',toggleTheory);
+   thSlot.addEventListener('click',toggleTheory);
    panel.querySelector('.thgot').addEventListener('click',()=>{ localStorage.setItem('it_th_'+c+'_'+w,'1'); renderPath(); });
    // Accordi: 1) Forma + 2) Con colori + 3) Melodia; Note: 3 giochi diversi, ciascuno a 3 fettine oro (0/3 -> 3/3 = 100%)
    if(ch){
@@ -4064,7 +4076,7 @@ migrateCoins(); // chi ha gia' progressi riceve le monete pari all'XP gia' guada
 rebalanceCoins(); // + bonus retroattivo per il ribilanciamento delle ricompense (~2,5x)
 showLevels(); // all'avvio sempre sul Corso
 if(!localStorage.getItem('hm_welcome_seen')) showWelcome();
-const APP_VER='2.41'; $('ver').textContent='v'+APP_VER;
+const APP_VER='2.42'; $('ver').textContent='v'+APP_VER;
 // l'audio iOS si sospende quando l'app va in background/blocco schermo: lo riattivo al ritorno
 ['visibilitychange','focus','pageshow'].forEach(ev=>window.addEventListener(ev,()=>{ if(document.visibilityState!=='hidden' && ctx && ctx.state==='suspended') ctx.resume().catch(()=>{}); }));
 if('serviceWorker' in navigator){
